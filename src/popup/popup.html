@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Cold Turkey</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <nav class="tabs" role="tablist" id="tabs"></nav>
+    <main id="panels"></main>
+    <!-- Shown once src/feedback.json points at a form. -->
+    <footer class="feedback" id="feedback" hidden>
+      <button type="button" class="link" id="request-feature">Request a feature</button>
+      <span aria-hidden="true">·</span>
+      <button type="button" class="link" id="report-bug">Report a bug</button>
+    </footer>
+    <script src="popup.js"></script>
+  </body>
+</html>

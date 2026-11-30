@@ -1,0 +1,75 @@
+---
+version: "3"
+
+# Run `task` with no arguments to list these.
+
+tasks:
+  default:
+    cmds:
+      - task --list
+    silent: true
+
+  setup:
+    desc: Install dependencies and the test browser
+    cmds:
+      - npm install
+      - npx playwright install chromium
+
+  build:
+    desc: Build the extension into dist/
+    cmds:
+      - node scripts/build.mjs
+
+  watch:
+    desc: Rebuild dist/ on every change, then reload it in Brave
+    cmds:
+      - node scripts/build.mjs --watch
+
+  check:
+    desc: Type-check the code
+    cmds:
+      - npx tsc --noEmit -p .
+
+  login:
+    desc: Open the test profile to log in to YouTube and Instagram
+    cmds:
+      - node scripts/login.mjs
+
+  test:
+    # Filter with: task test -- -g shorts
+    desc: Run the tests against the live sites (needs `task login` once)
+    cmds:
+      - npx playwright test {{.CLI_ARGS}}
+
+  test:headed:
+    desc: Run the tests with the browser window visible
+    env:
+      HEADED: "1"
+    cmds:
+      - npx playwright test {{.CLI_ARGS}}
+
+  icons:
+    desc: Render src/icons/icon.svg to the PNG sizes
+    cmds:
+      - node scripts/make-icons.mjs
+
+  feedback:form:
+    desc: Copy the feedback form script and open Apps Script to run it
+    cmds:
+      - pbcopy < scripts/feedback-form.gs
+      - open https://script.new
+      - echo "Copied scripts/feedback-form.gs. Paste it over the sample code,"
+      - echo "save, click Run, then copy the JSON line from the log and run"
+      - echo "task feedback:save"
+    silent: true
+  feedback:save:
+    desc: Save the form JSON on the clipboard to src/feedback.json
+    cmds:
+      - pbpaste | node scripts/save-feedback.mjs
+  package:
+    desc: Build and zip dist/ for the Chrome Web Store
+    deps: [build]
+    cmds:
+      - rm -f cold-turkey.zip
+      - cd dist && zip -qr ../cold-turkey.zip .
+      - echo "wrote cold-turkey.zip"

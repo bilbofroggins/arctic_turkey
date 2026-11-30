@@ -1,0 +1,338 @@
+/*
+ * YouTube rules. Each block applies only while its toggle id is listed in the
+ * data-cold-turkey attribute on <html> (see src/content/common.ts). A parent
+ * toggle being on also puts its children in the attribute, so a parent block
+ * only needs the parts its children don't already cover.
+ *
+ * Selectors were checked against the live desktop site (www.youtube.com) in
+ * November 2026. The Playwright tests in tests/ check that each one still
+ * matches something real.
+ */
+
+/* ---- Home feed ---- */
+html[data-cold-turkey~="homeFeed"] {
+  & ytd-browse[page-subtype="home"] ytd-rich-grid-renderer {
+    display: none !important;
+  }
+}
+
+/* ---- Limit home feed scrolling ---- */
+/* The grid loads its next batch when this placeholder at its end scrolls into
+ * view. Hiding it stops the loading. The Load more button (added by
+ * youtube.ts) sets data-ct-loading, which shows the placeholder again until
+ * the next batch arrives. */
+html[data-cold-turkey~="limitScroll"]
+  ytd-browse[page-subtype="home"]
+  ytd-rich-grid-renderer:not([data-ct-loading])
+  > #contents
+  > ytd-continuation-item-renderer {
+  display: none !important;
+}
+#ct-load-more {
+  display: none;
+}
+html[data-cold-turkey~="limitScroll"]
+  ytd-browse[page-subtype="home"]
+  ytd-rich-grid-renderer:not([data-ct-loading]):has(> #contents > ytd-continuation-item-renderer)
+  > #ct-load-more {
+  display: block;
+  margin: 8px auto 48px;
+  padding: 0 24px;
+  height: 40px;
+  border: 0;
+  border-radius: 20px;
+  /* YouTube's chip colours. Its own colour variables aren't readable from
+   * outside its components any more, so light and dark are set here. */
+  background: rgba(0, 0, 0, 0.05);
+  color: #0f0f0f;
+  font: 500 14px/40px Roboto, Arial, sans-serif;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(0, 0, 0, 0.1);
+  }
+  /* YouTube marks its dark theme with a dark attribute on <html>. */
+  html[dark] & {
+    background: rgba(255, 255, 255, 0.1);
+    color: #f1f1f1;
+  }
+  html[dark] &:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+}
+
+/* ---- Watch page sidebar ---- */
+html[data-cold-turkey~="sidebar"] {
+  & ytd-watch-flexy #secondary {
+    display: none !important;
+  }
+  /* Center the player and info column once the sidebar is gone. */
+  & ytd-watch-flexy:not([theater]):not([fullscreen]) #columns {
+    justify-content: center;
+  }
+}
+html[data-cold-turkey~="sidebarRecommended"] {
+  /* #related moves under the video when the window is narrow. */
+  & ytd-watch-flexy #related {
+    display: none !important;
+  }
+}
+html[data-cold-turkey~="sidebarLiveChat"] {
+  & ytd-watch-flexy #chat-container,
+  & ytd-watch-flexy ytd-live-chat-frame {
+    display: none !important;
+  }
+}
+html[data-cold-turkey~="sidebarPlaylist"] {
+  & ytd-watch-flexy ytd-playlist-panel-renderer {
+    display: none !important;
+  }
+}
+
+/* ---- Player end screen ---- */
+html[data-cold-turkey~="endScreenFeed"] {
+  /* Classic video wall, the newer full-player grid, and the "more videos"
+   * strip shown on pause in embedded players. */
+  & .html5-endscreen,
+  & .ytp-endscreen-content,
+  & .ytp-fullscreen-grid-stills-container,
+  & .ytp-fullscreen-grid,
+  & .ytp-pause-overlay {
+    display: none !important;
+  }
+}
+html[data-cold-turkey~="endScreenCards"] {
+  & .ytp-ce-element {
+    display: none !important;
+  }
+}
+
+/* ---- Shorts ---- */
+html[data-cold-turkey~="shorts"] {
+  /* Shelves on the home and subscriptions feeds. */
+  & ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
+  & ytd-rich-shelf-renderer[is-shorts],
+  & ytd-reel-shelf-renderer,
+  /* Shelves in search results and on channel pages. */
+  & grid-shelf-view-model:has(a[href^="/shorts/"]),
+  /* Single Shorts mixed into grids, results and the sidebar. */
+  & ytd-rich-item-renderer:has(a[href^="/shorts/"]),
+  & ytd-video-renderer:has(a[href^="/shorts/"]),
+  & ytd-grid-video-renderer:has(a[href^="/shorts/"]),
+  & yt-lockup-view-model:has(a[href^="/shorts/"]),
+  /* Navigation. The full guide's Shorts entry has no href, only a title. */
+  & ytd-guide-entry-renderer:has(a#endpoint[title="Shorts"]),
+  & ytd-mini-guide-entry-renderer:has(a[href^="/shorts"]),
+  /* The Shorts tab on channel pages. */
+  & yt-tab-shape[tab-title="Shorts"] {
+    display: none !important;
+  }
+}
+
+/* ---- Playables (games) ---- */
+html[data-cold-turkey~="playables"] {
+  /* Game cards on the home feed and the /playables page. */
+  & ytd-rich-section-renderer:has(ytd-mini-game-card-view-model),
+  & ytd-rich-item-renderer:has(ytd-mini-game-card-view-model),
+  /* The "YouTube Playables" row in search results and on /gaming. */
+  & ytd-horizontal-card-list-renderer:has(ytd-mini-game-card-view-model),
+  & ytd-mini-game-card-view-model,
+  & ytd-guide-entry-renderer:has(a[href^="/playables"]),
+  & ytd-mini-guide-entry-renderer:has(a[href^="/playables"]) {
+    display: none !important;
+  }
+}
+
+/* ---- Comments ---- */
+html[data-cold-turkey~="comments"] {
+  & ytd-watch-flexy #comments,
+  & ytd-watch-flexy #comment-teaser,
+  & ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-comments-section"] {
+    display: none !important;
+  }
+}
+
+/* ---- Mixes (auto-generated radio playlists) ---- */
+html[data-cold-turkey~="mixes"] {
+  & ytd-radio-renderer,
+  & ytd-compact-radio-renderer,
+  & ytd-rich-item-renderer:has(a[href*="start_radio=1"]),
+  & yt-lockup-view-model:has(a[href*="start_radio=1"]) {
+    display: none !important;
+  }
+}
+
+/* ---- Ads and promotions ---- */
+/* YouTube's own offers. They appear as a section between rows of the home
+ * grid, or in the area above it (#big-yoodle). Which element the "YouTube
+ * featured" offers use couldn't be seen, because none was served to the test
+ * account, so this lists every promotion element the home grid can hold.
+ * youtube.ts also marks any home section labelled "YouTube featured". */
+html[data-cold-turkey~="promotions"] {
+  & ytd-statement-banner-renderer,
+  & ytd-brand-video-shelf-renderer,
+  & ytd-brand-video-singleton-renderer,
+  & ytd-primetime-promo-renderer,
+  & ytd-banner-promo-renderer,
+  & ytd-compact-promoted-item-renderer,
+  & ytd-rich-section-renderer:has(
+      ytd-statement-banner-renderer,
+      ytd-brand-video-shelf-renderer,
+      ytd-brand-video-singleton-renderer,
+      ytd-primetime-promo-renderer,
+      ytd-compact-promoted-item-renderer
+    ),
+  & ytd-rich-section-renderer[data-ct-promo],
+  /* The "Try YouTube Premium" style pop-up in the corner. */
+  & tp-yt-paper-dialog:has(> yt-mealbar-promo-renderer) {
+    display: none !important;
+  }
+}
+/* Paid ads placed on the page. Ads that play in the player are a different
+ * system and aren't touched. */
+html[data-cold-turkey~="sponsored"] {
+  /* The video banner on top of Home. */
+  & #masthead-ad,
+  /* Ad cards in the home grid, search results and the watch sidebar. */
+  & ytd-ad-slot-renderer,
+  & ytd-rich-item-renderer:has(ytd-ad-slot-renderer),
+  & ytd-rich-section-renderer:has(ytd-ad-slot-renderer),
+  & ytd-in-feed-ad-layout-renderer,
+  & ytd-promoted-sparkles-web-renderer,
+  & ytd-promoted-video-renderer,
+  & ytd-compact-promoted-video-renderer,
+  & ytd-search-pyv-renderer,
+  /* The companion box above the watch sidebar, and the ad panel. */
+  & ytd-watch-flexy #player-ads,
+  & ytd-player-legacy-desktop-watch-ads-renderer,
+  & ytd-companion-slot-renderer,
+  & ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-ads"] {
+    display: none !important;
+  }
+}
+
+/* ---- Video info ---- */
+html[data-cold-turkey~="videoInfo"] {
+  & ytd-watch-flexy ytd-watch-metadata {
+    display: none !important;
+  }
+}
+html[data-cold-turkey~="videoInfoActions"] {
+  & ytd-watch-metadata #actions {
+    display: none !important;
+  }
+}
+html[data-cold-turkey~="videoInfoDescription"] {
+  & ytd-watch-metadata #description {
+    display: none !important;
+  }
+}
+
+/* ---- Top bar ---- */
+html[data-cold-turkey~="topBar"] {
+  & #masthead-container {
+    display: none !important;
+  }
+  /* The page and the left nav are offset by the masthead's height. */
+  & ytd-app {
+    --ytd-masthead-height: 0px !important;
+  }
+  & ytd-page-manager {
+    margin-top: 0 !important;
+  }
+}
+html[data-cold-turkey~="notifications"] {
+  & ytd-notification-topbar-button-renderer {
+    display: none !important;
+  }
+}
+
+/* ---- Left navigation ---- */
+html[data-cold-turkey~="leftNav"] {
+  & tp-yt-app-drawer#guide,
+  & ytd-mini-guide-renderer,
+  & #masthead #guide-button {
+    display: none !important;
+  }
+  /* Drop the left margin the page keeps for the nav. */
+  & ytd-app[guide-persistent-and-visible] ytd-page-manager,
+  & ytd-app[mini-guide-visible] ytd-page-manager {
+    margin-left: 0 !important;
+  }
+}
+/* Guide sections have no stable ids, and their titles are translated, so each
+ * is identified by a link it always contains. */
+html[data-cold-turkey~="navHome"] {
+  & ytd-guide-entry-renderer:has(> a[href="/"]),
+  & ytd-mini-guide-entry-renderer:has(> a[href="/"]) {
+    display: none !important;
+  }
+}
+html[data-cold-turkey~="navSubscriptions"] {
+  & ytd-guide-section-renderer:has(a[href="/feed/subscriptions"]):not(:has(a[href="/"])),
+  & ytd-guide-entry-renderer:has(> a[href="/feed/subscriptions"]),
+  & ytd-mini-guide-entry-renderer:has(> a[href="/feed/subscriptions"]) {
+    display: none !important;
+  }
+}
+html[data-cold-turkey~="navYou"] {
+  & ytd-guide-section-renderer:has(a[href="/feed/history"]):not(:has(a[href="/"])),
+  & ytd-guide-section-renderer:has(a[href="/feed/you"]):not(:has(a[href="/"])),
+  & ytd-guide-entry-renderer:has(> a[href="/feed/you"]),
+  & ytd-mini-guide-entry-renderer:has(> a[href="/feed/you"]) {
+    display: none !important;
+  }
+}
+html[data-cold-turkey~="navExplore"] {
+  & ytd-guide-section-renderer:has(a[href="/feed/storefront"]),
+  & ytd-guide-section-renderer:has(a[href="/gaming"]),
+  & ytd-guide-section-renderer:has(a[href="/feed/trending"]),
+  & ytd-guide-entry-renderer:has(> a[href="/feed/explore"]),
+  & ytd-guide-entry-renderer:has(> a[href="/feed/trending"]) {
+    display: none !important;
+  }
+}
+html[data-cold-turkey~="navMore"] {
+  & ytd-guide-section-renderer:has(a[href="/premium"]),
+  & ytd-guide-section-renderer:has(a[href^="https://music.youtube.com"]) {
+    display: none !important;
+  }
+}
+html[data-cold-turkey~="navSettings"] {
+  & ytd-guide-section-renderer:has(a[href="/account"]),
+  & ytd-guide-section-renderer:has(a[href="/reporthistory"]) {
+    display: none !important;
+  }
+}
+html[data-cold-turkey~="navFooter"] {
+  & ytd-guide-renderer #footer {
+    display: none !important;
+  }
+}
+
+/* ---- Annotations ---- */
+/* Classic annotations were removed in 2019. What is left of them is the
+ * info-card teaser and button, and the channel watermark. */
+html[data-cold-turkey~="annotations"] {
+  & .ytp-cards-teaser,
+  & .ytp-cards-button,
+  & .iv-branding,
+  & .annotation {
+    display: none !important;
+  }
+}
+
+/* ---- Greyscale ---- */
+/* The player is greyed whole, so its end screen, cards, seek-bar previews and
+ * the hover previews on thumbnails (which are players too) go grey with it.
+ * Avatars and channel banners stay in colour. */
+html[data-cold-turkey~="greyscale"] {
+  & .html5-video-player,
+  & ytd-thumbnail,
+  & ytd-playlist-thumbnail,
+  & yt-thumbnail-view-model,
+  & yt-collection-thumbnail-view-model,
+  & ad-image-view-model {
+    filter: grayscale(1) !important;
+  }
+}

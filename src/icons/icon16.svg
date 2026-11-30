@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<!-- The 16px toolbar icon: fewer, fatter feathers, a bigger body, no eyes or feet. -->
+<g transform="rotate(-60 64 84)"><ellipse cx="64" cy="49" rx="20" ry="35" fill="#f0b43c"/><ellipse cx="64" cy="58" rx="19.5" ry="29" fill="#8a4b22"/></g>
+<g transform="rotate(-30 64 84)"><ellipse cx="64" cy="49" rx="20" ry="35" fill="#f0b43c"/><ellipse cx="64" cy="58" rx="19.5" ry="29" fill="#8a4b22"/></g>
+<g transform="rotate(0 64 84)"><ellipse cx="64" cy="49" rx="20" ry="35" fill="#f0b43c"/><ellipse cx="64" cy="58" rx="19.5" ry="29" fill="#8a4b22"/></g>
+<g transform="rotate(30 64 84)"><ellipse cx="64" cy="49" rx="20" ry="35" fill="#f0b43c"/><ellipse cx="64" cy="58" rx="19.5" ry="29" fill="#8a4b22"/></g>
+<g transform="rotate(60 64 84)"><ellipse cx="64" cy="49" rx="20" ry="35" fill="#f0b43c"/><ellipse cx="64" cy="58" rx="19.5" ry="29" fill="#8a4b22"/></g>
+<ellipse cx="64" cy="59" rx="16" ry="25" fill="#d9481e" transform="rotate(-45 64 84)"/>
+<ellipse cx="64" cy="59" rx="16" ry="25" fill="#d9481e" transform="rotate(-15 64 84)"/>
+<ellipse cx="64" cy="59" rx="16" ry="25" fill="#d9481e" transform="rotate(15 64 84)"/>
+<ellipse cx="64" cy="59" rx="16" ry="25" fill="#d9481e" transform="rotate(45 64 84)"/>
+
+<ellipse cx="64" cy="90" rx="34" ry="33" fill="#5c3018"/>
+<ellipse cx="64" cy="96" rx="22.1" ry="21.08" fill="#7a4424"/>
+<ellipse cx="64" cy="64" rx="13" ry="15" fill="#c98a5a"/>
+
+<path d="M59 67 L69 67 L64 74 Z" fill="#f2a42b"/>
+<path d="M65 70 q6 4 3 12 q-3 4 -5 -1 q-1 -6 2 -11 z" fill="#d62828"/>
+</svg>

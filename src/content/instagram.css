@@ -1,0 +1,143 @@
+/*
+ * Instagram rules. Instagram's class names are generated and change often, so
+ * nothing here uses them. instagram.ts finds things by structure and text and
+ * tags them with data-ct-* attributes, and these rules hide what is tagged.
+ *
+ * data-ct-page on <html> is the current page: "home", "reels", "explore" or
+ * "other". Feed rules only apply on the home page. data-ct-feed is which home
+ * feed: "home" (For you), "following" or "favorites".
+ */
+
+/* ---- Home feed ---- */
+html[data-ct-page="home"][data-cold-turkey~="homeFeed"] {
+  & main article,
+  & main [data-ct-feed-suggestion],
+  /* With every post hidden the feed can't scroll to load more, so its
+   * loading spinner would spin forever. */
+  & main [role="progressbar"],
+  /* The Following feed's title, which has nothing under it now. (In the
+   * narrow layout the title sits in the top bar outside `main` and stays.) */
+  & main a[href="/?variant=home"] {
+    display: none !important;
+  }
+  /* The narrow layout centres a short page vertically, which would leave the
+   * stories row floating mid-screen. */
+  & main {
+    justify-content: flex-start !important;
+  }
+}
+html[data-ct-page="home"][data-cold-turkey~="suggestedPosts"] {
+  & article[data-ct-suggested] {
+    display: none !important;
+  }
+}
+/* The Following feed's Back arrow leads to For you, which redirects straight
+ * back here. Keep the title, drop the arrow. The narrow layout puts it in the
+ * top bar outside `main`. Favorites keeps its arrow: it leads here. */
+html[data-ct-page="home"][data-ct-feed="following"][data-cold-turkey~="suggestedPosts"]
+  a[href="/?variant=home"] {
+  pointer-events: none;
+  & svg[aria-label="Back"] {
+    display: none !important;
+  }
+}
+
+/* ---- Stories row (added by instagram-stories.ts) ---- */
+#ct-stories {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding: 8px 4px 16px;
+  margin-bottom: 8px;
+  font: 12px/16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+  & .ct-story {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    width: 70px;
+    color: inherit;
+    text-decoration: none;
+  }
+  & .ct-story-ring {
+    display: block;
+    padding: 2px;
+    border-radius: 50%;
+    background: rgb(var(--ig-stroke, 219, 219, 219));
+  }
+  & .ct-story[data-unseen] .ct-story-ring {
+    padding: 3px;
+    background: linear-gradient(45deg, #f9ce34, #ee2a7b 55%, #6228d7);
+  }
+  & img {
+    display: block;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    /* Instagram's own colour variables, so the row follows light and dark
+     * mode. */
+    border: 3px solid rgb(var(--ig-primary-background, 255, 255, 255));
+    object-fit: cover;
+  }
+  & .ct-story[data-unseen] img {
+    border-width: 2px;
+  }
+  & .ct-story-name {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+html[data-ct-page="home"][data-cold-turkey~="sponsoredPosts"] {
+  & article[data-ct-sponsored] {
+    display: none !important;
+  }
+}
+html[data-ct-page="home"][data-cold-turkey~="feedSuggestions"] {
+  & [data-ct-feed-suggestion] {
+    display: none !important;
+  }
+}
+
+/* ---- Right-hand "Suggested for you" list ---- */
+html[data-cold-turkey~="sidebarSuggestions"] {
+  & [data-ct-sidebar-suggestions] {
+    display: none !important;
+  }
+}
+
+/* ---- Reels and Explore ---- */
+/* The nav links are hidden directly so they never flash, and their list items
+ * are hidden once instagram.ts has tagged them. */
+html[data-cold-turkey~="reels"] {
+  & a[href="/reels/"],
+  & [data-ct-nav="reels"] {
+    display: none !important;
+  }
+}
+html[data-cold-turkey~="explore"] {
+  & a[href="/explore/"],
+  & [data-ct-nav="explore"] {
+    display: none !important;
+  }
+}
+
+/* On the blocked pages themselves, empty the main column and say why. */
+html[data-ct-page="reels"][data-cold-turkey~="reels"],
+html[data-ct-page="explore"][data-cold-turkey~="explore"] {
+  & main > * {
+    display: none !important;
+  }
+  & main::before {
+    content: "Hidden by Cold Turkey";
+    display: block;
+    margin: 30vh auto 0;
+    font: 500 16px/1.4 system-ui, sans-serif;
+    color: rgb(115 115 115);
+    text-align: center;
+  }
+}

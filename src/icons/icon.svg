@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<!-- Fan-tailed turkey. The 16px toolbar icon is icon16.svg. -->
+<g transform="rotate(-66 64 80)"><ellipse cx="64" cy="48" rx="13" ry="32" fill="#f0b43c"/><ellipse cx="64" cy="57" rx="12.5" ry="26" fill="#8a4b22"/></g>
+<g transform="rotate(-44 64 80)"><ellipse cx="64" cy="48" rx="13" ry="32" fill="#f0b43c"/><ellipse cx="64" cy="57" rx="12.5" ry="26" fill="#8a4b22"/></g>
+<g transform="rotate(-22 64 80)"><ellipse cx="64" cy="48" rx="13" ry="32" fill="#f0b43c"/><ellipse cx="64" cy="57" rx="12.5" ry="26" fill="#8a4b22"/></g>
+<g transform="rotate(0 64 80)"><ellipse cx="64" cy="48" rx="13" ry="32" fill="#f0b43c"/><ellipse cx="64" cy="57" rx="12.5" ry="26" fill="#8a4b22"/></g>
+<g transform="rotate(22 64 80)"><ellipse cx="64" cy="48" rx="13" ry="32" fill="#f0b43c"/><ellipse cx="64" cy="57" rx="12.5" ry="26" fill="#8a4b22"/></g>
+<g transform="rotate(44 64 80)"><ellipse cx="64" cy="48" rx="13" ry="32" fill="#f0b43c"/><ellipse cx="64" cy="57" rx="12.5" ry="26" fill="#8a4b22"/></g>
+<g transform="rotate(66 64 80)"><ellipse cx="64" cy="48" rx="13" ry="32" fill="#f0b43c"/><ellipse cx="64" cy="57" rx="12.5" ry="26" fill="#8a4b22"/></g>
+<ellipse cx="64" cy="57" rx="11" ry="23" fill="#d9481e" transform="rotate(-55 64 80)"/>
+<ellipse cx="64" cy="57" rx="11" ry="23" fill="#d9481e" transform="rotate(-33 64 80)"/>
+<ellipse cx="64" cy="57" rx="11" ry="23" fill="#d9481e" transform="rotate(-11 64 80)"/>
+<ellipse cx="64" cy="57" rx="11" ry="23" fill="#d9481e" transform="rotate(11 64 80)"/>
+<ellipse cx="64" cy="57" rx="11" ry="23" fill="#d9481e" transform="rotate(33 64 80)"/>
+<ellipse cx="64" cy="57" rx="11" ry="23" fill="#d9481e" transform="rotate(55 64 80)"/>
+<g stroke="#e8902a" stroke-width="5" stroke-linecap="round" fill="none"><path d="M55 104 v12 M55 116 l-6 3 M55 116 l6 3"/><path d="M73 104 v12 M73 116 l-6 3 M73 116 l6 3"/></g>
+<ellipse cx="64" cy="86" rx="26" ry="25" fill="#5c3018"/>
+<ellipse cx="64" cy="92" rx="16.900000000000002" ry="16.12" fill="#7a4424"/>
+<ellipse cx="64" cy="60" rx="13" ry="15" fill="#c98a5a"/>
+<circle cx="58.5" cy="56" r="4" fill="#fff"/><circle cx="69.5" cy="56" r="4" fill="#fff"/><circle cx="59" cy="56.5" r="2.2" fill="#1d1d1d"/><circle cx="69" cy="56.5" r="2.2" fill="#1d1d1d"/>
+<path d="M59 63 L69 63 L64 70 Z" fill="#f2a42b"/>
+<path d="M65 66 q6 4 3 12 q-3 4 -5 -1 q-1 -6 2 -11 z" fill="#d62828"/>
+</svg>

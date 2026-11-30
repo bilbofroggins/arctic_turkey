@@ -1,0 +1,6 @@
+{
+  "$schema": "https://biomejs.dev/schemas/latest/schema.json",
+  "javascript": {
+    "globals": ["chrome"]
+  }
+}
