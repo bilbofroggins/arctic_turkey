@@ -80,16 +80,23 @@ tasks:
       URL_FILE: store/privacy-gist
     cmds:
       - |
-        set -o pipefail
+        set -eo pipefail
         if [ -s {{.URL_FILE}} ]; then
-          gh gist edit "$(cat {{.URL_FILE}})" \
-            --filename PRIVACY.md PRIVACY.md
+          url="$(cat {{.URL_FILE}})"
+          # Only ever update the developer's own gist, whatever the file says.
+          gist_re='https://gist\.github\.com/bilbofroggins/[0-9a-f]+'
+          if ! printf '%s\n' "$url" | grep -Eqx "$gist_re"; then
+            echo "{{.URL_FILE}} isn't a bilbofroggins gist URL: $url" >&2
+            exit 1
+          fi
+          gh gist edit "$url" --filename PRIVACY.md PRIVACY.md
         else
-          gh gist create --public \
-            --desc "Arctic Turkey privacy policy" PRIVACY.md \
-            | tail -1 > {{.URL_FILE}}
+          # Write the URL only once the gist exists.
+          url="$(gh gist create --public \
+            --desc "Arctic Turkey privacy policy" PRIVACY.md | tail -1)"
+          printf '%s\n' "$url" > {{.URL_FILE}}
         fi
-        echo "Privacy policy: $(cat {{.URL_FILE}})"
+        echo "Privacy policy: $url"
 
   package:
     desc: Build and zip dist/ for the Chrome Web Store

@@ -1,7 +1,9 @@
 // "Request a feature" and "Report a bug" open a Google Form with a few
 // details filled in: the extension version, the browser, and which toggles
 // are on. Nothing about what the user watches or follows is included, and
-// they can edit or delete every field before sending.
+// they can edit or delete every field before sending. The details are in the
+// form link's query string, so Google sees them when the tab opens; the
+// developer only gets them if the user presses Submit.
 //
 // scripts/feedback-form.gs creates the form and prints the values for
 // src/feedback.json (see README, "Feedback form").

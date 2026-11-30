@@ -136,7 +136,10 @@ export function startTracker(): void {
   chrome.alarms.onAlarm.addListener((alarm) => {
     if (alarm.name === ALARM) void enqueue(() => update(true));
   });
-  chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    // Only the extension's own pages (the popup) may clear the log, not the
+    // content scripts running inside YouTube and Instagram.
+    if (!sender.url?.startsWith(chrome.runtime.getURL(""))) return false;
     if (message?.type !== CLEAR_MESSAGE) return false;
     void enqueue(clearLog).then(() => sendResponse(true));
     return true; // sendResponse is called asynchronously.

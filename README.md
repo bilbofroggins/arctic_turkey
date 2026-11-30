@@ -167,3 +167,7 @@ task package          # arctic-turkey.zip to upload
 The screenshots are of the real popup, loaded from `dist/` in a fresh
 profile, with a made-up month of tracker history. Rerun `task store:assets`
 after changing the popup.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

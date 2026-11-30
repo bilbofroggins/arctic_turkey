@@ -4,3 +4,8 @@ dist/
 test-results/
 playwright-report/
 *.zip
+store/raw-*.png
+.env*
+.DS_Store
+# The marketing plan stays local.
+store/MARKETING.md

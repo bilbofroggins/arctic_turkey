@@ -2,6 +2,7 @@
   "name": "cold-turkey",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "description": "Brave/Chromium extension to hide distracting parts of social media feeds",
   "type": "module",
   "scripts": {

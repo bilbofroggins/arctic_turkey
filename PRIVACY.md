@@ -44,9 +44,11 @@ your browsing to its developer or to anyone else.**
 "Request a feature" and "Report a bug" open a Google Form in a new tab. The
 form is filled in with the extension version, your browser and operating
 system version, which toggles are on, and the site you were looking at in the
-popup. Nothing is sent unless you press Submit on the form, and you can edit
-or delete any of it first. Submitted answers go to the developer through
-Google Forms, under [Google's privacy policy](https://policies.google.com/privacy).
+popup. Those details are part of the form's web address, so Google receives
+them when the tab opens, as it does for any page you open. They reach the
+developer only if you press Submit, and you can edit or delete any of them
+first. Google Forms handles them under
+[Google's privacy policy](https://policies.google.com/privacy).
 
 ## Donate button
 

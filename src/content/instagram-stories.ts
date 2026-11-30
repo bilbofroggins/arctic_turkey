@@ -36,6 +36,10 @@ function parseTray(body: unknown): Story[] {
     const username = item.user?.username;
     const picture = item.user?.profile_pic_url;
     if (!username || !picture) continue;
+    // The username goes into a /stories/<username>/ link and the picture into
+    // an <img>. Instagram usernames are only letters, digits, . and _, so
+    // skip anything else rather than build a link to some other path.
+    if (!/^[A-Za-z0-9._]+$/.test(username) || !picture.startsWith("https://")) continue;
     // seen is the time of the newest story you've watched, 0 if none.
     out.push({ username, picture, unseen: (item.latest_reel_media ?? 0) > (item.seen ?? 0) });
   }
