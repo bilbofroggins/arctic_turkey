@@ -6,8 +6,18 @@
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
-    <nav class="tabs" role="tablist" id="tabs"></nav>
-    <main id="panels"></main>
+    <nav class="tabs" role="tablist" aria-label="Mode">
+      <button type="button" class="tab" role="tab" id="tab-blocker" aria-controls="panel-blocker">
+        Blocker
+      </button>
+      <button type="button" class="tab" role="tab" id="tab-tracker" aria-controls="panel-tracker">
+        Tracker
+      </button>
+    </nav>
+    <main>
+      <section id="panel-blocker" class="mode" role="tabpanel" aria-labelledby="tab-blocker" hidden></section>
+      <section id="panel-tracker" class="mode" role="tabpanel" aria-labelledby="tab-tracker" hidden></section>
+    </main>
     <!-- Shown once src/feedback.json points at a form. -->
     <footer class="feedback" id="feedback" hidden>
       <button type="button" class="link" id="request-feature">Request a feature</button>

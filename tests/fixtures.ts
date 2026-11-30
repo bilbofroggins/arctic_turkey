@@ -8,6 +8,12 @@ import {
 } from "@playwright/test";
 import { resolve } from "node:path";
 import { defaultSettings, type Settings, type SiteId } from "../src/settings";
+import {
+  defaultTracker,
+  type OpenSpan,
+  type TimeLog,
+  type TrackerConfig,
+} from "../src/tracker";
 
 const root = resolve(import.meta.dirname, "..");
 export const PROFILE = resolve(root, ".profile");
@@ -19,6 +25,12 @@ export interface Ext {
    * Sites listed in `disabled` get their site switch turned off. */
   set(on: Partial<Record<SiteId, string[]>>, disabled?: SiteId[]): Promise<void>;
   get(): Promise<Settings>;
+  /** Replaces the tracker settings, on top of the defaults. */
+  setTracker(config: Partial<TrackerConfig>, log?: TimeLog): Promise<void>;
+  getTracker(): Promise<TrackerConfig | undefined>;
+  getLog(): Promise<TimeLog>;
+  /** The span the service worker is counting, if any. */
+  getSpan(): Promise<OpenSpan | null>;
 }
 
 interface WorkerFixtures {
@@ -76,8 +88,21 @@ export const test = base.extend<{ page: Page; ext: Ext }, WorkerFixtures>({
   },
 
   ext: async ({ control, extId }, use) => {
-    // Every test starts from the defaults, whatever the last one left behind.
-    await control.evaluate((s) => chrome.storage.sync.set({ settings: s }), defaultSettings());
+    // Every test starts from the defaults, whatever the last one left behind:
+    // default settings, the tracker off with no history, and the popup on
+    // its first tab.
+    await control.evaluate(async (s) => {
+      await chrome.storage.local.clear();
+      await chrome.storage.sync.set({ settings: s });
+    }, defaultSettings());
+    const getSpan = (): Promise<OpenSpan | null> =>
+      control.evaluate(
+        async () => ((await chrome.storage.session.get("trackerSpan")).trackerSpan ?? null) as OpenSpan | null,
+      );
+    // Turning the tracker off closes any open span, which writes its time to
+    // the log. Wait for that, then empty the log again.
+    await expect.poll(getSpan).toBeNull();
+    await control.evaluate(() => chrome.storage.local.remove("trackerTime"));
     await use({
       id: extId,
       async set(on, disabled = []) {
@@ -96,6 +121,23 @@ export const test = base.extend<{ page: Page; ext: Ext }, WorkerFixtures>({
           async () => (await chrome.storage.sync.get("settings")).settings as Settings,
         );
       },
+      async setTracker(config, log) {
+        const full = { ...defaultTracker(), ...config };
+        const items: Record<string, unknown> = { tracker: full };
+        if (log) items.trackerTime = log;
+        await control.evaluate((i) => chrome.storage.local.set(i), items);
+      },
+      async getTracker() {
+        return control.evaluate(
+          async () => (await chrome.storage.local.get("tracker")).tracker as TrackerConfig | undefined,
+        );
+      },
+      async getLog() {
+        return control.evaluate(
+          async () => ((await chrome.storage.local.get("trackerTime")).trackerTime ?? {}) as TimeLog,
+        );
+      },
+      getSpan,
     });
   },
 });

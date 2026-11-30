@@ -20,6 +20,9 @@ export interface SiteDef {
   id: SiteId;
   label: string;
   hosts: string[];
+  /** What the time tracker counts for this site: the domain and all of its
+   * subdomains. */
+  domain: string;
   toggles: ToggleDef[];
 }
 
@@ -28,6 +31,7 @@ export const SITES: SiteDef[] = [
     id: "youtube",
     label: "YouTube",
     hosts: ["www.youtube.com", "youtube.com", "m.youtube.com"],
+    domain: "youtube.com",
     toggles: [
       { id: "homeFeed", label: "Hide home feed" },
       {
@@ -121,6 +125,7 @@ export const SITES: SiteDef[] = [
     id: "instagram",
     label: "Instagram",
     hosts: ["www.instagram.com", "instagram.com"],
+    domain: "instagram.com",
     toggles: [
       {
         id: "homeFeed",

@@ -1,3 +1,2 @@
-- instagram is broken. possibly just when there are no new stories? posts from friends don't show
 - Add a optional time tracker so the user can aggregate and view their time spent on social media if they want. Allow them to add their own domains instead of just using the ones we block and modify in the normal flow of the application.
 - Make a Chrome web store page for this

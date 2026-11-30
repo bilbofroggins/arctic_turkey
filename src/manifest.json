@@ -2,9 +2,11 @@
   "manifest_version": 3,
   "name": "Cold Turkey",
   "version": "0.1.0",
-  "description": "Hide feeds, recommendations and other distractions on YouTube and Instagram.",
+  "description": "Hide feeds, recommendations and other distractions on YouTube and Instagram, and optionally track your time on social media.",
   "minimum_chrome_version": "120",
-  "permissions": ["storage", "activeTab"],
+  "permissions": ["storage", "activeTab", "idle", "alarms"],
+  "host_permissions": ["https://www.youtube.com/*", "https://www.instagram.com/*"],
+  "optional_host_permissions": ["*://*/*"],
   "background": {
     "service_worker": "background.js"
   },

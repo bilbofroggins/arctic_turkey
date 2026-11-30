@@ -68,7 +68,7 @@ test.describe("feedback buttons in the popup", () => {
   test("are hidden until the form is set up", async ({ page, ext }) => {
     test.skip(feedbackConfigured(feedbackConfig), "the form is set up");
     await page.goto(`chrome-extension://${ext.id}/popup.html`);
-    await expect(page.locator("#tab-youtube")).toBeVisible();
+    await expect(page.locator("#tab-blocker")).toBeVisible();
     await expect(page.locator("#feedback")).toBeHidden();
   });
 
@@ -80,7 +80,7 @@ test.describe("feedback buttons in the popup", () => {
       test.skip(!feedbackConfigured(feedbackConfig), "src/feedback.json has no form yet");
       await ext.set({ youtube: ["shorts", "comments"] });
       await page.goto(`chrome-extension://${ext.id}/popup.html`);
-      await page.locator("#tab-instagram").click();
+      await page.locator("#open-instagram").click();
 
       const [form] = await Promise.all([
         page.context().waitForEvent("page"),

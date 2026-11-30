@@ -2,7 +2,14 @@
 
 A Brave (and other Chromium browsers) extension that hides the distracting
 parts of YouTube and Instagram. Each site has an on/off switch and a list of
-toggles. Changes apply to open tabs straight away, without a reload.
+toggles. Changes apply to open tabs straight away, without a reload. An
+optional tracker counts the time spent on those sites and any others the user
+adds.
+
+The popup has two tabs. **Blocker** lists the sites, each with its switch and
+how many toggles are on; clicking a site opens its toggles. **Tracker** has
+the time tracker. The popup opens on the current page's site if it has one,
+and otherwise on whatever was showing last.
 
 ## Install for development
 
@@ -35,6 +42,20 @@ has no stories tray of its own.
 A parent toggle hides everything its children cover. Switching the parent off
 again restores whatever the children were set to.
 
+**Time tracker** (off until switched on): total time for today, the last 7
+days or the last 30 days, the average per day, a bar per day, and the time per
+site. YouTube and Instagram are tracked by default, each with its own switch.
+Other sites can be added by domain (`reddit.com`, or a pasted URL), and
+subdomains count toward them. Chrome asks for access to each added site; until
+that's allowed the site is listed but not counted. Removing a site gives the
+access back and keeps the time already counted. Clear history deletes all
+counted time after a second click.
+
+Time counts while a tracked site is the active tab of the focused browser
+window. It stops after 2 minutes without keyboard or mouse input unless the
+tab is playing sound, and while the screen is locked. Everything stays in
+`chrome.storage.local` on this device; days older than a year are dropped.
+
 ## How it works
 
 - `src/settings.ts` defines every toggle. The popup is built from it.
@@ -60,6 +81,17 @@ again restores whatever the children were set to.
   Instagram's own tray reads.
 - The story-viewer test drops every request that writes, so running it
   doesn't mark anyone's story as seen.
+- The tracker's rules live in `src/tracker.ts` and the counting in
+  `src/background/tracker.ts`. The service worker can be stopped at any
+  time, so the stretch being counted is kept in `chrome.storage.session` and
+  written to the log whenever the active tab, window focus, idle state or
+  tracker settings change, and once a minute by an alarm. If the browser
+  quits mid-stretch, no more than 3 minutes of it are counted.
+- The tracker reads the active tab's URL, which Chrome only shows to an
+  extension with access to that site. YouTube and Instagram are covered by
+  the manifest's `host_permissions`. Added sites are requested one at a time
+  through `optional_host_permissions`, so installing the extension doesn't ask
+  for access to every site.
 
 ## Tests
 
@@ -76,13 +108,20 @@ task test:headed        # watch them run
 ```
 
 The profile lives in `.profile/` (git-ignored). Tests turn the YouTube
-autoplay and annotations switches on and off on the logged-in account.
+autoplay and annotations switches on and off on the logged-in account. Each
+run deletes the profile's `Default/Service Worker` cache first, because
+Chrome otherwise keeps running the extension's service worker from an
+earlier build.
+
+The test for adding a tracked site stops at Chrome's access prompt, which a
+test can't answer. Check the Allow path by hand: add a site, allow it, and
+confirm it starts counting.
 
 ## Feedback form
 
 The popup's "Request a feature" and "Report a bug" links open a Google Form
 in the developer's account. The form is filled in with the type, the site
-tab that was showing, the extension version, the browser, and which toggles
+that was open in the Blocker tab, the extension version, the browser, and which toggles
 are on; the user can change or delete any of it. The links stay hidden until
 `src/feedback.json` points at a form. To create the form:
 
