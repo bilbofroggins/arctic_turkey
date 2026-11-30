@@ -1,5 +1,5 @@
-// Makes the Chrome Web Store images in store/: three 1280x800 screenshots
-// and the 440x280 small promo tile. The popup is loaded from dist/ in a
+// Makes the Chrome Web Store images in store/: two 1280x800 screenshots,
+// the 440x280 small promo tile and the 1400x560 marquee tile. The popup is loaded from dist/ in a
 // fresh, logged-out profile, set up through its own UI, and the tracker gets
 // a made-up month of history, so nothing personal ends up in the images.
 // Run it after a build: task store:assets
@@ -79,7 +79,7 @@ for (const name of [
 }
 await shoot("youtube");
 
-// The site list, showing the counts.
+// The site list, showing the counts (used by the marquee tile).
 await page.locator("#back-youtube").click();
 await page.locator("#open-instagram").click();
 for (const name of ["Hide Reels", "Hide 'Suggested for you' sidebar"]) {
@@ -117,15 +117,68 @@ const css = `
   .accent { color: #d9481e; }
 `;
 
+// The promo tiles are arctic: a deep icy blue with snow falling across it.
 const promoCss = `
   body {
+    position: relative;
     display: flex; align-items: center; justify-content: center;
-    background: linear-gradient(135deg, #e0521f 0%, #f39237 100%);
+    background: linear-gradient(160deg, #0b2a4a 0%, #1d5a8c 55%, #5fb2e0 100%);
     color: #fff; text-align: center;
   }
-  .badge { display: grid; place-items: center; border-radius: 50%; background: #fff4ec; }
-  h1 { letter-spacing: -0.02em; }
+  body > :not(.snow) { position: relative; z-index: 1; }
+  .snow { position: absolute; inset: 0; z-index: 0; }
+  .snow .dot { position: absolute; border-radius: 50%; background: #fff; }
+  .snow svg { position: absolute; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; fill: none; }
+  .badge { display: grid; place-items: center; border-radius: 50%; background: #eef8ff;
+    box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.25), 0 10px 30px rgba(0, 20, 50, 0.35); }
+  h1 { letter-spacing: -0.02em; text-shadow: 0 2px 12px rgba(0, 20, 50, 0.35); }
 `;
+
+/** Six-armed snowflake, drawn in a 24x24 box. */
+const flakeSvg = (() => {
+  const arms = [0, 60, 120]
+    .map(
+      (a) => `<g transform="rotate(${a} 12 12)">
+        <line x1="12" y1="1" x2="12" y2="23"/>
+        <polyline points="9,3.5 12,6 15,3.5"/><polyline points="9,20.5 12,18 15,20.5"/>
+      </g>`,
+    )
+    .join("");
+  return (size, x, y, opacity, rotate) =>
+    `<svg viewBox="0 0 24 24" style="width:${size}px;height:${size}px;left:${x}px;top:${y}px;opacity:${opacity};transform:rotate(${rotate}deg)">${arms}</svg>`;
+})();
+
+/** A layer of snow for a w x h tile: many small dots and a few snowflakes,
+ * kept out of the `clear` boxes ([x1, y1, x2, y2]) so text stays readable.
+ * Seeded, so the images come out the same every run. */
+function snow(w, h, flakes, dots, clear = []) {
+  let seed = 11;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+  // A random spot whose size x size square misses every clear box.
+  const spot = (size) => {
+    for (;;) {
+      const x = rand() * w - size / 2;
+      const y = rand() * h - size / 2;
+      const hit = clear.some(([x1, y1, x2, y2]) => x + size > x1 && x < x2 && y + size > y1 && y < y2);
+      if (!hit) return [x, y];
+    }
+  };
+  let out = "";
+  for (let i = 0; i < dots; i++) {
+    const r = 1.5 + rand() * 3.5;
+    const [x, y] = spot(r * 2);
+    out += `<span class="dot" style="width:${r * 2}px;height:${r * 2}px;left:${x}px;top:${y}px;opacity:${(0.25 + rand() * 0.55).toFixed(2)}"></span>`;
+  }
+  for (let i = 0; i < flakes; i++) {
+    const size = 14 + rand() * 26;
+    const [x, y] = spot(size);
+    out += flakeSvg(size, x, y, (0.3 + rand() * 0.45).toFixed(2), Math.round(rand() * 60));
+  }
+  return `<div class="snow">${out}</div>`;
+}
 
 const img = (name) =>
   `data:image/png;base64,${readFileSync(resolve(out, `raw-${name}.png`)).toString("base64")}`;
@@ -152,21 +205,13 @@ const screenshot = (title, lines, shot) => `
 const pages = {
   "screenshot-1.jpg": [
     screenshot(
-      `Take back <span class="accent">YouTube</span>`,
-      ["Hide the home feed and Shorts", "Turn off autoplay and end screens", "Hide comments and recommendations"],
+      `Don't get <span class="accent">sucked in</span>`,
+      ["Hide feeds, Shorts and recommendations", "Turn off autoplay and end screens", "Keep what you came for"],
       "youtube",
     ),
     { width: 1280, height: 800 },
   ],
   "screenshot-2.jpg": [
-    screenshot(
-      `One switch per site,<br/>a toggle per <span class="accent">distraction</span>`,
-      ["YouTube and Instagram", "Changes apply instantly, no reload", "Nothing is deleted, only hidden"],
-      "sites",
-    ),
-    { width: 1280, height: 800 },
-  ],
-  "screenshot-3.jpg": [
     screenshot(
       `See where your <span class="accent">time</span> goes`,
       ["Optional time tracker", "Today, last 7 or 30 days", "Stays on your device"],
@@ -183,6 +228,7 @@ const pages = {
       .badge svg { width: 100px; height: 100px; }
       h1 { font-size: 36px; }
     </style>
+    ${snow(440, 280, 7, 45, [[100, 36, 340, 244]])}
     <div class="badge">${iconSvg}</div>
     <h1>Arctic Turkey</h1>`,
     { width: 440, height: 280 },
@@ -195,8 +241,9 @@ const pages = {
       .badge svg { width: 168px; height: 168px; }
       h1 { font-size: 64px; }
       p { font-size: 26px; opacity: 0.92; }
-      .shot { width: 440px; border-radius: 14px; box-shadow: 0 6px 18px rgba(80, 20, 0, 0.3); }
+      .shot { width: 440px; border-radius: 14px; box-shadow: 0 10px 30px rgba(0, 20, 50, 0.45); }
     </style>
+    ${snow(1400, 560, 18, 140, [[200, 80, 640, 475], [730, 160, 1195, 400]])}
     <div class="brand">
       <div class="badge">${iconSvg}</div>
       <h1>Arctic Turkey</h1>
@@ -227,4 +274,4 @@ await icon.setContent(
 await icon.screenshot({ path: resolve(out, "icon-store.png"), omitBackground: true });
 await browser.close();
 for (const name of ["youtube", "sites", "tracker"]) rmSync(resolve(out, `raw-${name}.png`));
-console.log("wrote store/: screenshot-{1,2,3}.jpg, promo-small.jpg, promo-marquee.jpg, icon-store.png");
+console.log("wrote store/: screenshot-{1,2}.jpg, promo-small.jpg, promo-marquee.jpg, icon-store.png");

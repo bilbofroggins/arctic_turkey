@@ -26,9 +26,15 @@ tab. Images in this folder come from `task store:assets`; the zip from
 and optionally track your time on social media.")
 
 ```
-Arctic Turkey hides the parts of YouTube and Instagram that are built to keep you scrolling, and leaves the parts you came for.
+Arctic Turkey is for when you open YouTube to watch one video and look up an hour later. Home feeds, Shorts, Reels, autoplay and "up next" walls are built to keep you scrolling. Arctic Turkey hides them, so you get what you came for and leave.
 
-Each site has one on/off switch and a toggle for every distraction. Changes apply to open tabs straight away, no reload needed. Nothing is deleted from the page, only hidden, so switching a toggle off brings it right back.
+It works on YouTube and Instagram so far.
+
+HOW IT WORKS
+• Click the Arctic Turkey icon in the toolbar, pick a site, and switch on the parts you want gone. Each site also has one switch to turn everything off for it.
+• On those sites, Arctic Turkey adds a stylesheet that hides the parts you switched on. It all happens inside your browser; nothing goes through a server.
+• Changes apply to open tabs straight away, with no reload. Nothing is deleted, only hidden: switch a toggle off and that part comes back.
+• The time tracker is off until you switch it on. Then it counts minutes while a tracked site is the active tab and you're at the computer. It stops when you've been idle for 2 minutes (unless a video is still playing) or lock the screen.
 
 YOUTUBE
 • Hide the home feed, or let it show one batch with a "Load more" button
@@ -45,11 +51,19 @@ INSTAGRAM
 • Hide the "Suggested for you" sidebar
 • Hide Reels and Explore
 
-TIME TRACKER (optional, off until you switch it on)
+TIME TRACKER (optional)
 • Time spent today, over the last 7 days or 30 days, with a bar per day
 • YouTube and Instagram by default; add any other site you like
-• Counts only while the site is the active tab and you're using the computer
-• Stays on your device: no account, no server, no analytics
+
+PRIVACY
+Arctic Turkey has no server and no account. It does not send your settings, your browsing or your time to the developer or to anyone else.
+• It can't see your browsing history. It doesn't ask for Chrome's "history" or "tabs" permission, so Chrome only lets it see a tab's address on YouTube, Instagram and any site you add to the tracker yourself. Chrome asks you to allow each one.
+• It reads YouTube and Instagram pages only to find the parts to hide. Nothing from the page is copied or saved.
+• The tracker saves only minutes per day for each tracked site (for example "youtube.com: 42 min"). It doesn't save page addresses, titles or what you watched. The data stays on this device and days older than a year are deleted. "Clear history" in the Tracker tab, or removing the extension, deletes all of it.
+• Your settings are saved in your browser's synced storage, so they follow you to your other signed-in browsers the way bookmarks do. The developer can't see them.
+• No analytics, ads, tracking or third-party code. Everything the extension runs ships inside it.
+• "Report a bug" and "Request a feature" open a Google Form filled in with your browser version and which toggles are on. It reaches the developer only if you press Submit.
+Full privacy policy: https://gist.github.com/bilbofroggins/6cebbff393e866d899b3b320af1b1d2e
 
 Works in Chrome, Brave and other Chromium browsers.
 
@@ -66,7 +80,7 @@ the best-known blocker, is listed).
 | Field | File |
 |---|---|
 | Store icon (128×128) | `store/icon-store.png` (96px turkey with 16px transparent padding, as the store's image guidelines ask) |
-| Screenshots (1280×800) | `store/screenshot-1.jpg`, `store/screenshot-2.jpg`, `store/screenshot-3.jpg` |
+| Screenshots (1280×800) | `store/screenshot-1.jpg`, `store/screenshot-2.jpg` |
 | Small promo tile (440×280) | `store/promo-small.jpg` |
 | Marquee promo tile (1400×560) | `store/promo-marquee.jpg` (optional; only needed to be eligible for the store's marquee feature) |
 
@@ -104,8 +118,8 @@ Arctic Turkey helps people cut down on distracting social media. It hides feeds,
   tracked domain, on the device only.
 
 Leave the others unticked. (Settings aren't user data in the store's sense;
-the feedback form is filled in by the user on Google Forms and only sent if
-they press Submit, and the extension doesn't send it.)
+the feedback form opens only when the user clicks a feedback link, and its
+answers reach the developer only if they press Submit.)
 
 Tick all three certifications (not sold to third parties; not used for
 unrelated purposes; not used for creditworthiness or lending).
