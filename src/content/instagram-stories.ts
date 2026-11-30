@@ -53,7 +53,7 @@ export function refreshStories(onUpdate: () => void): void {
       stories = parseTray(body);
       onUpdate();
     })
-    .catch((err: unknown) => console.warn("[Cold Turkey] couldn't load stories:", err))
+    .catch((err: unknown) => console.warn("[Arctic Turkey] couldn't load stories:", err))
     .finally(() => {
       fetchedAt = Date.now();
       loading = false;

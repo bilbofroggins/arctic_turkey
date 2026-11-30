@@ -1,2 +1,2 @@
-- Make a Chrome web store page for this and publish
+- Make a Chrome web store page for this and publish (listing ready in store/LISTING.md; register the developer account and submit)
 - Do a marketing campaign

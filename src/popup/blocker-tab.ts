@@ -162,8 +162,10 @@ export function showView(next: BlockerView): void {
   void chrome.storage.local.set({ [LAST_VIEW_KEY]: next });
 }
 
-/** The site of the active browser tab, if it is one we handle. Reading the
- * tab's URL relies on the activeTab grant that opening the popup gives. */
+/** The site of the active browser tab, if it is one we handle. Chrome only
+ * shows the tab's URL for sites in host_permissions (www.youtube.com and
+ * www.instagram.com), which is where the content scripts run anyway, so no
+ * activeTab permission is needed. */
 async function currentSite(): Promise<SiteId | undefined> {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (!tab?.url) return undefined;

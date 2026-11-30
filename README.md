@@ -1,4 +1,4 @@
-# Cold Turkey
+# Arctic Turkey
 
 A Brave (and other Chromium browsers) extension that hides the distracting
 parts of YouTube and Instagram. Each site has an on/off switch and a list of
@@ -9,7 +9,15 @@ adds.
 The popup has two tabs. **Blocker** lists the sites, each with its switch and
 how many toggles are on; clicking a site opens its toggles. **Tracker** has
 the time tracker. The popup opens on the current page's site if it has one,
-and otherwise on whatever was showing last.
+and otherwise on whatever was showing last. The bar at the bottom has the
+feedback links and a **Donate** button that opens
+[ko-fi.com/bilbofroggins](https://ko-fi.com/bilbofroggins).
+
+It was called Cold Turkey until the first store release. The name changed
+because "Cold Turkey Blocker" by Cold Turkey Software is already on the
+Chrome Web Store, and the company has a pending US trademark on "Cold
+Turkey" (serial 99515169). Internal names such as the `data-cold-turkey`
+attribute and the npm package name keep the old one.
 
 ## Install for development
 
@@ -143,4 +151,19 @@ for the 16px toolbar size. Run `task icons` after editing either.
 
 ## Packaging
 
-`task package` builds and zips `dist/` into `cold-turkey.zip`.
+`task package` builds and zips `dist/` into `arctic-turkey.zip`.
+
+## Chrome Web Store
+
+`store/LISTING.md` has every field of the store listing and privacy tab, and
+the steps for the first submission.
+
+```sh
+task store:assets     # screenshots, promo tiles and store icon in store/
+task privacy:publish  # PRIVACY.md -> public gist; URL kept in store/privacy-gist
+task package          # arctic-turkey.zip to upload
+```
+
+The screenshots are of the real popup, loaded from `dist/` in a fresh
+profile, with a made-up month of tracker history. Rerun `task store:assets`
+after changing the popup.

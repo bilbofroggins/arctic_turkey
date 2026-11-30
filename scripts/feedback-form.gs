@@ -12,9 +12,9 @@
  * The choice labels below must match FEEDBACK_CHOICES in src/feedback.ts.
  */
 function createColdTurkeyFeedbackForm() {
-  const form = FormApp.create("Cold Turkey feedback", /* isPublished= */ false);
+  const form = FormApp.create("Arctic Turkey feedback", /* isPublished= */ false);
   form
-    .setDescription("Report a bug or ask for a feature in the Cold Turkey browser extension.")
+    .setDescription("Report a bug or ask for a feature in the Arctic Turkey browser extension.")
     .setConfirmationMessage("Thanks! Your message has been sent to the developer.")
     .setCollectEmail(false)
     .setAllowResponseEdits(false)

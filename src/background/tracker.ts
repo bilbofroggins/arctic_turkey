@@ -33,7 +33,7 @@ const ALARM = "tracker-flush";
 let queue: Promise<void> = Promise.resolve();
 
 function enqueue(task: () => Promise<void>): Promise<void> {
-  queue = queue.then(task).catch((err) => console.error("Cold Turkey tracker:", err));
+  queue = queue.then(task).catch((err) => console.error("Arctic Turkey tracker:", err));
   return queue;
 }
 

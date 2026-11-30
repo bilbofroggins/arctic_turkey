@@ -66,10 +66,35 @@ tasks:
     desc: Save the form JSON on the clipboard to src/feedback.json
     cmds:
       - pbpaste | node scripts/save-feedback.mjs
+  store:assets:
+    desc: Render the Chrome Web Store images into store/
+    deps: [build]
+    cmds:
+      - node scripts/store-assets.mjs
+
+  privacy:publish:
+    # The gist's URL is kept in store/privacy-gist, so later runs update the
+    # same gist and the store's privacy policy link stays the same.
+    desc: Publish PRIVACY.md as a public gist, or update it
+    vars:
+      URL_FILE: store/privacy-gist
+    cmds:
+      - |
+        set -o pipefail
+        if [ -s {{.URL_FILE}} ]; then
+          gh gist edit "$(cat {{.URL_FILE}})" \
+            --filename PRIVACY.md PRIVACY.md
+        else
+          gh gist create --public \
+            --desc "Arctic Turkey privacy policy" PRIVACY.md \
+            | tail -1 > {{.URL_FILE}}
+        fi
+        echo "Privacy policy: $(cat {{.URL_FILE}})"
+
   package:
     desc: Build and zip dist/ for the Chrome Web Store
     deps: [build]
     cmds:
-      - rm -f cold-turkey.zip
-      - cd dist && zip -qr ../cold-turkey.zip .
-      - echo "wrote cold-turkey.zip"
+      - rm -f arctic-turkey.zip
+      - cd dist && zip -qr ../arctic-turkey.zip .
+      - echo "wrote arctic-turkey.zip"

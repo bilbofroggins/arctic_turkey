@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Cold Turkey</title>
+    <title>Arctic Turkey</title>
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
@@ -18,11 +18,22 @@
       <section id="panel-blocker" class="mode" role="tabpanel" aria-labelledby="tab-blocker" hidden></section>
       <section id="panel-tracker" class="mode" role="tabpanel" aria-labelledby="tab-tracker" hidden></section>
     </main>
-    <!-- Shown once src/feedback.json points at a form. -->
-    <footer class="feedback" id="feedback" hidden>
-      <button type="button" class="link" id="request-feature">Request a feature</button>
-      <span aria-hidden="true">·</span>
-      <button type="button" class="link" id="report-bug">Report a bug</button>
+    <footer class="bottom-bar">
+      <!-- Shown once src/feedback.json points at a form. -->
+      <div class="feedback" id="feedback" hidden>
+        <button type="button" class="link" id="request-feature">Request a feature</button>
+        <span aria-hidden="true">·</span>
+        <button type="button" class="link" id="report-bug">Report a bug</button>
+      </div>
+      <a
+        class="donate"
+        id="donate"
+        href="https://ko-fi.com/bilbofroggins"
+        target="_blank"
+        rel="noopener"
+        title="Support Arctic Turkey on Ko-fi"
+        ><span aria-hidden="true">♥</span> Donate</a
+      >
     </footer>
     <script src="popup.js"></script>
   </body>

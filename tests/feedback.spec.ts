@@ -64,6 +64,18 @@ test.describe("feedback link", () => {
   });
 });
 
+test.describe("donate button in the popup", () => {
+  test("opens the Ko-fi page in a new tab", async ({ page, ext }) => {
+    await page.goto(`chrome-extension://${ext.id}/popup.html`);
+    const donate = page.getByRole("link", { name: "Donate" });
+    await expect(donate).toBeVisible();
+    const [tab] = await Promise.all([page.context().waitForEvent("page"), donate.click()]);
+    // Ko-fi sits behind a bot check, so only the address is checked.
+    await expect.poll(() => tab.url()).toContain("ko-fi.com/bilbofroggins");
+    await tab.close();
+  });
+});
+
 test.describe("feedback buttons in the popup", () => {
   test("are hidden until the form is set up", async ({ page, ext }) => {
     test.skip(feedbackConfigured(feedbackConfig), "the form is set up");

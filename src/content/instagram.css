@@ -133,7 +133,7 @@ html[data-ct-page="explore"][data-cold-turkey~="explore"] {
     display: none !important;
   }
   & main::before {
-    content: "Hidden by Cold Turkey";
+    content: "Hidden by Arctic Turkey";
     display: block;
     margin: 30vh auto 0;
     font: 500 16px/1.4 system-ui, sans-serif;
