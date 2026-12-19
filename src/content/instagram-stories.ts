@@ -1,7 +1,7 @@
 // A stories row for Instagram's Following feed, which has no stories tray of
-// its own. It reads the endpoint Instagram's own tray uses and links each
-// story to Instagram's story viewer.
-import { isPlainClick, navigate } from "./instagram-nav";
+// its own. It reads the endpoint Instagram's own tray uses and opens each
+// story in Instagram's story viewer.
+import { isPlainClick, openStories } from "./instagram-nav";
 
 const TRAY_URL = "/api/v1/feed/reels_tray/";
 // Instagram's public web app id. Its API rejects requests without it.
@@ -13,15 +13,20 @@ const ROW_ID = "ct-stories";
 const REFRESH_MS = 5 * 60 * 1000;
 
 interface Story {
+  /** The reel's id, which is its owner's user id. */
+  id: string;
   username: string;
   picture: string;
   unseen: boolean;
+  muted: boolean;
 }
 
 interface TrayItem {
+  id?: number | string;
   user?: { username?: string; profile_pic_url?: string };
   seen?: number;
   latest_reel_media?: number;
+  muted?: boolean;
 }
 
 let stories: Story[] = [];
@@ -33,17 +38,33 @@ function parseTray(body: unknown): Story[] {
   if (!Array.isArray(tray)) return [];
   const out: Story[] = [];
   for (const item of tray) {
+    const id = String(item.id ?? "");
     const username = item.user?.username;
     const picture = item.user?.profile_pic_url;
-    if (!username || !picture) continue;
+    if (!/^\d+$/.test(id) || !username || !picture) continue;
     // The username goes into a /stories/<username>/ link and the picture into
     // an <img>. Instagram usernames are only letters, digits, . and _, so
     // skip anything else rather than build a link to some other path.
     if (!/^[A-Za-z0-9._]+$/.test(username) || !picture.startsWith("https://")) continue;
     // seen is the time of the newest story you've watched, 0 if none.
-    out.push({ username, picture, unseen: (item.latest_reel_media ?? 0) > (item.seen ?? 0) });
+    out.push({
+      id,
+      username,
+      picture,
+      unseen: (item.latest_reel_media ?? 0) > (item.seen ?? 0),
+      muted: item.muted === true,
+    });
   }
   return out;
+}
+
+/** The reels the viewer goes through when you open this story, by the rule
+ * Instagram's own tray uses: a muted account's story plays on its own.
+ * Otherwise an unseen story plays with every unseen one in the row, and a
+ * seen story with every story in the row. Muted accounts are skipped. */
+function queueFor(story: Story): string[] {
+  if (story.muted) return [story.id];
+  return stories.filter((s) => !s.muted && (s.unseen || !story.unseen)).map((s) => s.id);
 }
 
 /** Refetches the tray if the last fetch is old enough. onUpdate runs when new
@@ -95,8 +116,10 @@ function buildRow(): HTMLElement {
   row.addEventListener("click", (e) => {
     const link = (e.target as Element).closest<HTMLAnchorElement>("a.ct-story");
     if (!link || !isPlainClick(e)) return;
+    const story = stories.find((s) => link.pathname === `/stories/${s.username}/`);
+    if (!story) return;
     e.preventDefault();
-    navigate(link.pathname);
+    openStories({ username: story.username, reelIds: queueFor(story) });
   });
   return row;
 }

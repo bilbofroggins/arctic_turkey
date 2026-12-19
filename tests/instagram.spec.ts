@@ -70,18 +70,74 @@ async function postAccounts(page: Page): Promise<string[][]> {
   );
 }
 
+interface TrayStory {
+  /** The reel's id, which is its owner's user id. */
+  id: string;
+  username: string;
+  unseen: boolean;
+  muted: boolean;
+}
+
 /** The stories tray as Instagram's own endpoint reports it. */
-async function storyTray(page: Page): Promise<{ username: string; unseen: boolean }[]> {
+async function storyTray(page: Page): Promise<TrayStory[]> {
   return page.evaluate(async (appId) => {
     const res = await fetch("/api/v1/feed/reels_tray/", { headers: { "X-IG-App-ID": appId } });
     const body = await res.json();
     return body.tray
       .filter((t: { user?: { username?: string } }) => t.user?.username)
-      .map((t: { user: { username: string }; seen?: number; latest_reel_media?: number }) => ({
-        username: t.user.username,
-        unseen: (t.latest_reel_media ?? 0) > (t.seen ?? 0),
-      }));
+      .map(
+        (t: {
+          id: number | string;
+          user: { username: string };
+          seen?: number;
+          latest_reel_media?: number;
+          muted?: boolean;
+        }) => ({
+          id: String(t.id),
+          username: t.user.username,
+          unseen: (t.latest_reel_media ?? 0) > (t.seen ?? 0),
+          muted: t.muted === true,
+        }),
+      );
   }, APP_ID);
+}
+
+/** The stories in the row, in the order shown. */
+async function rowStories(page: Page, tray: TrayStory[]): Promise<TrayStory[]> {
+  const links = page.locator("#ct-stories a");
+  await expect(links).toHaveCount(tray.length);
+  const hrefs = await links.evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+  return hrefs.flatMap((href) => tray.filter((t) => href === `/stories/${t.username}/`));
+}
+
+/** Who Instagram's own tray would queue in the viewer for a click on story:
+ * a muted account plays on its own. Otherwise an unseen story plays with
+ * every unseen one, and a seen story with all of them. Muted accounts are
+ * left out. */
+function expectedQueue(row: TrayStory[], story: TrayStory): string[] {
+  if (story.muted) return [story.username];
+  return row.filter((s) => !s.muted && (s.unseen || !story.unseen)).map((s) => s.username);
+}
+
+/** Resolves with the next story-viewer query. The gallery viewer, the one
+ * Instagram's tray opens, asks for the whole list of reels it goes through.
+ * The plain viewer asks for one reel. */
+function nextViewerQuery(page: Page): Promise<{ mode: string; reelIds: string[] }> {
+  return page
+    .waitForRequest((req) =>
+      /fb_api_req_friendly_name=PolarisStoriesV3ReelPage(Gallery|Standalone)Query/.test(
+        req.postData() ?? "",
+      ),
+    )
+    .then((req) => {
+      const form = new URLSearchParams(req.postData() ?? "");
+      const vars = JSON.parse(form.get("variables") ?? "{}");
+      const gallery = form.get("fb_api_req_friendly_name")?.includes("Gallery");
+      return {
+        mode: gallery ? "gallery" : "standalone",
+        reelIds: (gallery ? vars.reel_ids : vars.reel_ids_arr) ?? [],
+      };
+    });
 }
 
 /** Counts full page loads from now on, to tell in-app navigation from a
@@ -254,6 +310,107 @@ test.describe("instagram following feed", () => {
     await close.click();
     await expect(page).toHaveURL(FOLLOWING_FEED);
     await expect(page.locator("#ct-stories a").first()).toBeVisible();
+    expect(loads()).toBe(0);
+  });
+
+  test("a story opens with the same queue Instagram's tray would give it", async ({
+    page,
+    ext,
+  }) => {
+    await blockWrites(page);
+    await ext.set({ instagram: ["suggestedPosts"] });
+    await page.goto(FOLLOWING_FEED, { waitUntil: "domcontentloaded" });
+    const tray = await storyTray(page);
+    test.skip(tray.length === 0, "nobody you follow has a story right now");
+    await dismissPopups(page);
+    const row = await rowStories(page, tray);
+    // Both kinds of click, where the row has them: unseen, then seen.
+    const clicks = [row.find((s) => s.unseen), row.find((s) => !s.unseen)].filter(
+      (s): s is TrayStory => s !== undefined,
+    );
+    for (const story of clicks) {
+      const query = nextViewerQuery(page);
+      await page.locator(`#ct-stories a[href="/stories/${story.username}/"]`).click();
+      const { mode, reelIds } = await query;
+      expect(mode).toBe("gallery");
+      const queued = reelIds.map((id) => tray.find((t) => t.id === id)?.username ?? id);
+      expect(queued, `queue for ${story.username}`).toEqual(expectedQueue(row, story));
+      await page.getByRole("button", { name: "Close" }).first().click();
+      await expect(page).toHaveURL(FOLLOWING_FEED);
+    }
+  });
+
+  test("the right arrow goes on to the next person, who is shown at the side", async ({
+    page,
+    ext,
+  }) => {
+    await blockWrites(page);
+    await ext.set({ instagram: ["suggestedPosts"] });
+    await page.goto(FOLLOWING_FEED, { waitUntil: "domcontentloaded" });
+    const tray = await storyTray(page);
+    await dismissPopups(page);
+    const row = tray.length > 0 ? await rowStories(page, tray) : [];
+    // A story with someone after it in its queue.
+    const story = row.find((s) => {
+      const queue = expectedQueue(row, s);
+      return queue.indexOf(s.username) < queue.length - 1;
+    });
+    test.skip(!story, "no story in the row has another queued after it");
+    if (!story) return;
+    const queue = expectedQueue(row, story);
+    const next = queue[queue.indexOf(story.username) + 1];
+
+    await page.locator(`#ct-stories a[href="/stories/${story.username}/"]`).click();
+    await expect(page).toHaveURL(new RegExp(`/stories/${story.username}/`));
+    // The previews beside the story link to those people's stories. The plain
+    // viewer has none. Wait for the feed and its row to go first, since the
+    // row links to the same place and the feed's posts carry the same name.
+    await expect(page.locator("#ct-stories")).toHaveCount(0);
+    await expect(page.locator(`a[href^="/stories/${next}/"]`).first()).toBeVisible();
+
+    // Instagram can put sponsored stories between people, so step until the
+    // next person's story shows or the viewer closes.
+    for (let i = 0; i < 40; i++) {
+      const path = new URL(page.url()).pathname;
+      if (path.startsWith(`/stories/${next}/`) || !path.startsWith("/stories/")) break;
+      await page.keyboard.press("ArrowRight");
+      await page.waitForTimeout(500);
+    }
+    await expect(page).toHaveURL(new RegExp(`/stories/${next}/`));
+  });
+
+  test("if Instagram's router can't be found, a story still opens on its own", async ({
+    page,
+    ext,
+  }) => {
+    await blockWrites(page);
+    await ext.set({ instagram: ["suggestedPosts"] });
+    await page.goto(FOLLOWING_FEED, { waitUntil: "domcontentloaded" });
+    const tray = await storyTray(page);
+    test.skip(tray.length === 0, "nobody you follow has a story right now");
+    await dismissPopups(page);
+    // Pretend Instagram renamed the module the router comes from.
+    await page.evaluate(() => {
+      const load = window.require;
+      if (!load) throw new Error("Instagram's module loader is missing");
+      // defineProperty, because the Node types in this project give window
+      // a `require` of a different type.
+      Object.defineProperty(window, "require", {
+        value: function (this: unknown, ...args: [string]) {
+          if (args[0] === "CometRouterDispatcherContext") throw new Error("no such module");
+          return load.apply(this, args);
+        },
+      });
+    });
+    const story = page.locator("#ct-stories a").first();
+    const href = await story.getAttribute("href");
+    const query = nextViewerQuery(page);
+    const loads = countPageLoads(page);
+
+    await story.click();
+    expect((await query).mode).toBe("standalone");
+    await expect(page).toHaveURL(`https://www.instagram.com${href}`);
+    await expect(page.getByRole("button", { name: "Close" }).first()).toBeVisible();
     expect(loads()).toBe(0);
   });
 });

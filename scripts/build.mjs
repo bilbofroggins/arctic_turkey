@@ -32,6 +32,8 @@ const options = {
     background: resolve(src, "background/background.ts"),
     youtube: resolve(src, "content/youtube.ts"),
     instagram: resolve(src, "content/instagram.ts"),
+    // Runs in the page's own world. See the comment at its top.
+    "instagram-router": resolve(src, "content/instagram-router.ts"),
     popup: resolve(src, "popup/popup.ts"),
   },
   outdir: dist,

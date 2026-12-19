@@ -87,6 +87,16 @@ tab is playing sound, and while the screen is locked. Everything stays in
   with the History API and fires `popstate`. `src/content/instagram-stories.ts`
   builds the stories row from `/api/v1/feed/reels_tray/`, the endpoint
   Instagram's own tray reads.
+- Opening `/stories/<username>/` by URL gives Instagram's plain story viewer,
+  which shows one person and then closes. Instagram's tray opens the gallery
+  viewer instead, which goes on to the next person and shows the people
+  before and after at the sides, by handing its router the list of reels:
+  `go(url, { passthroughProps: { reelIds } })`. The row does the same through
+  `src/content/instagram-router.ts`, which runs in the page's own world
+  (`"world": "MAIN"`) so it can reach that router. The router isn't a public
+  API; if it can't be found, the row falls back to the plain viewer. The
+  queue follows the tray's rule: an unseen story plays with the other unseen
+  ones, a seen story with all of them, and muted accounts are skipped.
 - The story-viewer test drops every request that writes, so running it
   doesn't mark anyone's story as seen.
 - The tracker's rules live in `src/tracker.ts` and the counting in

@@ -38,6 +38,12 @@
       "js": ["instagram.js"],
       "css": ["instagram.css"],
       "run_at": "document_start"
+    },
+    {
+      "matches": ["https://www.instagram.com/*"],
+      "js": ["instagram-router.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
     }
   ]
 }
