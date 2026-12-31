@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Arctic Turkey",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Hide feeds, recommendations and other distractions on YouTube and Instagram, and optionally track your time on social media.",
   "minimum_chrome_version": "120",
   "permissions": ["storage", "idle", "alarms"],

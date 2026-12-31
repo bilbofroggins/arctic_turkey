@@ -178,6 +178,38 @@ The screenshots are of the real popup, loaded from `dist/` in a fresh
 profile, with a made-up month of tracker history. Rerun `task store:assets`
 after changing the popup.
 
+### Publish an update
+
+For an **existing** listing, bump `version` in `src/manifest.json` and run
+`task publish`. It rebuilds the ZIP, uploads it and submits it for review.
+**Google releases it automatically on approval.** The task doesn't change
+the version. Use `task package` instead if you only want the ZIP.
+
+One-time setup (Node 22.9+):
+
+1. Follow [Google's OAuth setup](https://developer.chrome.com/docs/webstore/using-api)
+   to enable the Chrome Web Store API and create a web OAuth client with
+   `https://developers.google.com/oauthplayground` as an authorized redirect URI.
+   In OAuth Playground select **Use your own OAuth credentials**, authorize
+   `https://www.googleapis.com/auth/chromewebstore` with the store account,
+   and exchange the code for a refresh token.
+2. In the [Developer Dashboard](https://chrome.google.com/webstore/devconsole/),
+   get the publisher ID from **Publisher → Settings** and Arctic Turkey's
+   extension ID from **Package**. Double-check the target before publishing.
+3. Put these values in `.env` at the repo root (gitignored, keep private)
+   or export them in your shell:
+
+   ```dotenv
+   CWS_PUBLISHER_ID=
+   CWS_EXTENSION_ID=
+   CWS_CLIENT_ID=
+   CWS_CLIENT_SECRET=
+   CWS_REFRESH_TOKEN=
+   ```
+
+If an upload or submission times out, check the dashboard before retrying.
+`task test:publish` tests the publishing flow offline, without credentials.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
