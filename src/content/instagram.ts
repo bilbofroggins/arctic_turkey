@@ -108,18 +108,26 @@ function tagFeed(): void {
 /** The right-hand column is: your account, "Suggested for you", then the
  * footer. Start at the "See all" link and climb to the largest block that
  * still doesn't include the footer. */
-function tagSidebar(): void {
+function sidebarSuggestions(): Element | null {
   const seeAll = document.querySelector('main a[href="/explore/people/"]');
-  if (!seeAll) return;
-  let block: Element = seeAll;
-  while (
-    block.parentElement &&
-    block.parentElement.tagName !== "MAIN" &&
-    !block.parentElement.querySelector('a[href^="https://about.instagram.com"]')
-  ) {
+  let block = seeAll;
+  while (block?.parentElement && block.parentElement.tagName !== "MAIN") {
+    if (block.parentElement.querySelector('a[href^="https://about.instagram.com"]')) {
+      if (block === seeAll || block.querySelector("article, #ct-stories")) return null;
+      return block;
+    }
     block = block.parentElement;
   }
-  if (block !== seeAll) mark(block, "data-ct-sidebar-suggestions", true);
+  // Before the footer loads, the outermost block can include the entire feed.
+  return null;
+}
+
+function tagSidebar(): void {
+  const block = sidebarSuggestions();
+  for (const old of document.querySelectorAll("[data-ct-sidebar-suggestions]")) {
+    if (old !== block) mark(old, "data-ct-sidebar-suggestions", false);
+  }
+  if (block) mark(block, "data-ct-sidebar-suggestions", true);
 }
 
 /** Tags a nav link's list item: the ancestor whose parent holds the whole

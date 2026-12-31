@@ -459,6 +459,38 @@ test.describe("instagram following feed, narrow window", () => {
 });
 
 test.describe("instagram sidebar and nav", () => {
+  test("a late sidebar footer never hides the feed", async ({ page, ext }) => {
+    await ext.set({ instagram: ["sidebarSuggestions"] });
+    await page.route(FOLLOWING_FEED, (route) =>
+      route.fulfill({
+        contentType: "text/html",
+        body: `<main><div>
+          <article>Post <button>Follow</button></article>
+          <aside><div>Suggested for you <a href="/explore/people/">See all</a></div></aside>
+        </div></main>`,
+      }),
+    );
+    await page.goto(FOLLOWING_FEED);
+    await expectApplied(page, ["sidebarSuggestions"]);
+    const post = page.locator("article");
+    // Wait for the first feed scan before adding the footer.
+    await expect(post).toHaveAttribute("data-ct-suggested", "");
+    await expect(post).toBeVisible();
+
+    await page.locator("aside").evaluate((aside) => {
+      const footer = document.createElement("a");
+      footer.href = "https://about.instagram.com/";
+      aside.append(footer);
+    });
+    await expect(page.locator("aside div")).toHaveAttribute("data-ct-sidebar-suggestions", "");
+    await expect(page.locator("aside div")).toBeHidden();
+    await expect(post).toBeVisible();
+
+    await page.locator("aside > a").evaluate((footer) => footer.remove());
+    await expect(page.locator("aside div")).toBeVisible();
+    await expect(post).toBeVisible();
+  });
+
   test("suggested for you sidebar", async ({ page, ext }) => {
     await openHome(page);
     const block = page.locator("[data-ct-sidebar-suggestions]");
